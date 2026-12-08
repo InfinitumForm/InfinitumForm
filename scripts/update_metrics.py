@@ -38,8 +38,10 @@ def fetch_metrics():
     return payload['data']['user']
 
 
-def render(user=None):
+def render(user=None, theme="light"):
     """Render fixed-width metrics and a contribution calendar without external libraries."""
+    if theme not in ("light", "dark"):
+        raise ValueError("Unsupported theme.")
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="310" viewBox="0 0 960 310" role="img" aria-label="GitHub activity metrics">',
              '<rect x="1" y="1" width="958" height="308" rx="8" fill="#ffffff" stroke="#d2d8dc"/>',
              '<g font-family="Arial,Helvetica,sans-serif">',
@@ -72,9 +74,29 @@ def render(user=None):
         status = 'Awaiting first successful workflow run'
     parts.append(f'<text x="28" y="291" fill="#506574" font-size="11">{status}</text>')
     parts.append('</g></svg>')
-    return '\n'.join(parts) + '\n'
+    svg = '\n'.join(parts) + '\n'
+    if theme == "dark":
+        palette = {
+            "#ffffff": "#161b22",
+            "#d2d8dc": "#30363d",
+            "#203B4E": "#e6edf3",
+            "#506574": "#9eacba",
+            "#edf1f2": "#212830",
+            "#cdeeed": "#174348",
+            "#83dcdb": "#246b70",
+            "#07BAB9": "#07BAB9",
+        }
+        # Keep the highest contribution level distinct from the text color.
+        svg = svg.replace('rx="2" fill="#203B4E"', 'rx="2" fill="#83dcdb-high"')
+        for old, new in palette.items():
+            svg = svg.replace(old + '"', new + '"')
+        svg = svg.replace('#83dcdb-high', '#83dcdb')
+    return svg
 
 
 if __name__ == '__main__':
-    svg = render(fetch_metrics())
-    (ROOT / 'assets' / 'activity.svg').write_text(svg, encoding='utf-8')
+    # Fetch once and render both variants before replacing either file.
+    user = fetch_metrics()
+    variants = {theme: render(user, theme) for theme in ("light", "dark")}
+    for theme, svg in variants.items():
+        (ROOT / "assets" / f"activity-{theme}.svg").write_text(svg, encoding="utf-8")

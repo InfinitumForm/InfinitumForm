@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="./assets/banner.svg" alt="Ivijan-Stefan Stipic - Lead Software Engineer and Software Architect" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg">
+    <img src="./assets/banner-light.svg" alt="Ivijan-Stefan Stipic - Lead Software Engineer and Software Architect" width="100%">
+  </picture>
 </p>
 <p align="center">
   <a href="https://infinitumform.com/">Website</a> &nbsp;|&nbsp;
@@ -15,7 +19,11 @@ I'm a backend-focused software engineer with 20+ years of experience in web deve
 ## Engineering activity
 
 <p align="center">
-  <img src="./assets/activity.svg" alt="GitHub contribution metrics and annual activity calendar" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/activity-light.svg">
+    <img src="./assets/activity-light.svg" alt="GitHub contribution metrics and annual activity calendar" width="100%">
+  </picture>
 </p>
 
 <sub>Automatically refreshed through GitHub Actions. Metrics reflect data available to the workflow token.</sub>
@@ -42,7 +50,11 @@ I'm a backend-focused software engineer with 20+ years of experience in web deve
 ## Technology stack
 
 <p align="center">
-  <img src="./assets/stack.svg" alt="PHP, WordPress, MySQL, MariaDB, Redis, JavaScript, REST APIs, Linux, Apache, Nginx and Git" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/stack-light.svg">
+    <img src="./assets/stack-light.svg" alt="PHP, WordPress, MySQL, MariaDB, Redis, JavaScript, REST APIs, Linux, Apache, Nginx and Git" width="100%">
+  </picture>
 </p>
 
 ## Professional documentation
