@@ -10,12 +10,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   metrics:
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Generate SVG
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_METRICS_TOKEN: ${{ secrets.PROFILE_METRICS_TOKEN }}
         run: python3 scripts/update_metrics.py
       - name: Commit updated metrics
         run: |
