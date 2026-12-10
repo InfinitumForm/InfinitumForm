@@ -39,6 +39,18 @@ I'm a backend-focused software engineer with 20+ years of experience in web deve
 
 ## Open-source engineering
 
+### Featured project
+
+**[GitHub Profile Studio](https://github.com/InfinitumForm/github-profile-studio)**
+
+The open-source toolkit behind the engineering dashboard displayed on this profile. Build your own automatically updated GitHub profile with public and optional private contribution statistics, historical charts, activity heatmaps, personalized SVG banners, technology stack graphics, and adaptive light and dark themes.
+
+Built with Python, GitHub GraphQL API, and GitHub Actions. No third-party Python dependencies, no external hosting, and no telemetry. Released under the MIT license.
+
+[Explore the project](https://github.com/InfinitumForm/github-profile-studio) | [Download the latest release](https://github.com/InfinitumForm/github-profile-studio/releases/latest)
+
+### Other open-source projects
+
 | Repository | Focus |
 | :--- | :--- |
 | [wptransliterator](https://github.com/InfinitumForm/wptransliterator) | Multilingual script transliteration for WordPress |
