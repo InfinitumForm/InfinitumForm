@@ -145,8 +145,7 @@ def render(data, theme, now):
     background, border, primary, muted, heat = PALETTES[theme]
     years = data["years"]
     # Preserve the brand palette and 960px layout from Adaptive Edition.
-    chart_rows = (len(years) + 11) // 12
-    height = 389 + 112 * chart_rows
+    height = 365
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="960" height="{height}" viewBox="0 0 960 {height}" role="img" aria-label="GitHub contribution metrics">',
              f'<rect x="1" y="1" width="958" height="{height-2}" rx="8" fill="{background}" stroke="{border}"/>',
              '<g font-family="Arial,Helvetica,sans-serif">',
@@ -184,16 +183,6 @@ def render(data, theme, now):
             continue
         _, level = data["days"][day]
         parts.append(f'<rect x="{28+column*16.8:.1f}" y="{223+row*13}" width="12" height="10" rx="2" fill="{heat[level]}"/>')
-    text(28, 331, "Contributions by calendar year", 15, primary, 600)
-    max_count = max(1, max(years.values()))
-    for i, (year, value) in enumerate(sorted(years.items())):
-        row, column = divmod(i, 12)
-        center = 65 + column * 75.5
-        base = 421 + row * 112
-        bar = 52 * value / max_count
-        parts.append(f'<rect x="{center-17:.1f}" y="{base-bar:.1f}" width="34" height="{bar:.1f}" rx="2" fill="#07BAB9"/>')
-        text(f"{center:.1f}", f"{base-bar-6:.1f}", f"{value:,}", 10, primary, 600, "middle")
-        text(f"{center:.1f}", base+15, year, 10, muted, 400, "middle")
     footer_y = height - 26
     text(28, footer_y-16, "Totals follow GitHub contribution rules; inaccessible activity may be anonymized or excluded.", 11)
     text(28, footer_y, "Updated " + now.strftime("%Y-%m-%d %H:%M UTC"), 11)
