@@ -1,5 +1,7 @@
 """Publish only aggregate GitHub profile metrics, in light and dark SVGs."""
+import hashlib
 import json
+import math
 import os
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -140,6 +142,58 @@ def fetch_metrics(token, now):
     }
 
 
+# The base heatmap stays visible even when SVG animations are unsupported.
+TWINKLE_STYLE = (
+    '<style>@media (prefers-reduced-motion: reduce) '
+    '{ .activity-twinkle { display: none; } }</style>'
+)
+
+
+def twinkle_overlay(day, level, theme, x, y, contributions=None):
+    """Add a smooth, independently timed highlight without changing the base cell.
+
+    Use the daily count when available. Existing exported SVGs retain only the
+    GitHub contribution tier, so a tier-based strength is also supported.
+    """
+    if level == 0 or contributions == 0:
+        return ""
+
+    # The date alone keeps the animation phase stable across refreshes and
+    # identical between light and dark themes.
+    digest = hashlib.sha256(day.isoformat().encode("ascii")).digest()
+
+    def unit(index):
+        return int.from_bytes(digest[index:index+2], "big") / 65535
+
+    if contributions is None:
+        strength = level / 4
+    else:
+        # Log scaling distinguishes low counts while limiting very busy days.
+        strength = 0.65 * (level / 4) + 0.35 * min(1.0, math.log1p(contributions) / math.log1p(40))
+
+    peak = 0.15 + 0.55 * strength
+    duration = 5.5 + 5.5 * unit(0) - 1.5 * strength
+    phase = duration * unit(2)
+    accent = "#83dcdb" if theme == "dark" else "#07BAB9"
+    highlight = "#e6edf3" if theme == "dark" else accent
+    # Several unevenly spaced keyframes create a soft, non-metronomic shimmer.
+    rise = 0.16 + 0.12 * unit(4)
+    echo = 0.61 + 0.12 * unit(6)
+    middle = 0.18 + 0.35 * unit(8)
+    values = f"0;{peak:.3f};{peak * middle:.3f};{peak * 0.68:.3f};0;0"
+    times = f"0;{rise:.4f};0.46;{echo:.4f};0.87;1"
+    return (
+        f'<rect class="activity-twinkle" aria-hidden="true" x="{x}" y="{y}" '
+        f'width="12" height="10" rx="2" fill="{highlight}" stroke="{accent}" '
+        'stroke-width="0.8" opacity="0">'
+        f'<animate attributeName="opacity" values="{values}" keyTimes="{times}" '
+        'calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;'
+        '0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" '
+        f'dur="{duration:.4f}s" begin="-{phase:.4f}s" repeatCount="indefinite"/>'
+        '</rect>'
+    )
+
+
 def render(data, theme, now):
     """Render only validated counts, dates, and fixed labels; no repository details."""
     background, border, primary, muted, heat = PALETTES[theme]
@@ -147,6 +201,7 @@ def render(data, theme, now):
     # Preserve the brand palette and 960px layout from Adaptive Edition.
     height = 365
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="960" height="{height}" viewBox="0 0 960 {height}" role="img" aria-label="GitHub contribution metrics">',
+             TWINKLE_STYLE,
              f'<rect x="1" y="1" width="958" height="{height-2}" rx="8" fill="{background}" stroke="{border}"/>',
              '<g font-family="Arial,Helvetica,sans-serif">',
              '<rect x="28" y="18" width="24" height="3" fill="#07BAB9"/>']
@@ -181,8 +236,13 @@ def render(data, theme, now):
         column, row = divmod((day-sunday).days, 7)
         if day not in data["days"]:
             continue
-        _, level = data["days"][day]
-        parts.append(f'<rect x="{28+column*16.8:.1f}" y="{223+row*13}" width="12" height="10" rx="2" fill="{heat[level]}"/>')
+        contributions, level = data["days"][day]
+        x, y = f"{28+column*16.8:.1f}", 223+row*13
+        parts.append(f'<rect x="{x}" y="{y}" width="12" height="10" rx="2" fill="{heat[level]}"/>')
+        overlay = twinkle_overlay(day, level, theme, x, y, contributions)
+        if overlay:
+            parts.append(overlay)
+
     footer_y = height - 26
     text(28, footer_y-16, "Totals follow GitHub contribution rules; inaccessible activity may be anonymized or excluded.", 11)
     text(28, footer_y, "Updated " + now.strftime("%Y-%m-%d %H:%M UTC"), 11)
